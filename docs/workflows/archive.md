@@ -114,7 +114,9 @@ Exit codes:
 `--generate-outcome` dry-run, `"generated"` when the LLM wrote the
 Outcome on `--apply`, `"required"` on the missing-Outcome escalation
 path, or `"none"` before Outcome handling runs. `plan.outcome_text` is
-populated for the generated case.
+populated with supplied text for `"provided"` and generated prose for
+`"generated"`; it remains `null` when the plan has no supplied or
+generated text (`"kept"`, `"will_generate"`, `"required"`, or `"none"`).
 
 ### `--generate-outcome`
 
