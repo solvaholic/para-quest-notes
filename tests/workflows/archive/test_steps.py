@@ -181,9 +181,10 @@ def test_prepare_outcome_marks_provided_when_supplied():
     ctx = _ctx()
     ctx.scratchpad["split"] = split_note("body only\n")
     ctx.scratchpad["source_rel"] = "projects/X.md"
-    PrepareOutcome(outcome="Shipped").run(ctx)
+    result = PrepareOutcome(outcome="Shipped").run(ctx)
     assert ctx.scratchpad["outcome_action"] == "provided"
     assert ctx.scratchpad["outcome_text"] == "Shipped"
+    assert result.output["outcome_text"] == "Shipped"
 
 
 def test_prepare_outcome_marks_will_generate_on_dry_run():
