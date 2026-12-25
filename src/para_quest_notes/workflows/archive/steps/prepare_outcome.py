@@ -42,8 +42,12 @@ class PrepareOutcome:
         if self.outcome is not None and self.outcome.strip():
             ctx.scratchpad["needs_generate_outcome"] = False
             ctx.scratchpad["outcome_action"] = "provided"
-            ctx.scratchpad["outcome_text"] = self.outcome.strip()
-            return StepResult(name=self.name, output={"action": "provided"})
+            outcome_text = self.outcome.strip()
+            ctx.scratchpad["outcome_text"] = outcome_text
+            return StepResult(
+                name=self.name,
+                output={"action": "provided", "outcome_text": outcome_text},
+            )
 
         if self.generate_outcome:
             if self.apply:

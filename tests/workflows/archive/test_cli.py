@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from para_quest_notes.workflows.archive.cli import main
 
 
@@ -67,6 +69,41 @@ def test_cli_apply_json(tmp_path: Path, capsys, monkeypatch):
     assert payload["ok"] is True
     assert payload["moved"] is True
     assert payload["plan"]["destination"] == "archive/projects/X.md"
+
+
+@pytest.mark.parametrize("apply", [False, True])
+def test_cli_provided_outcome_in_json(tmp_path: Path, capsys, monkeypatch, apply: bool):
+    vault = _seed_vault(tmp_path)
+    source = vault / "projects" / "X.md"
+    source.write_text("---\ntype: project\nquest-kind: none\nsupports: ['[[Q]]']\n---\n# X\n")
+    cfg = _config(tmp_path)
+    monkeypatch.delenv("PARA_QUEST_VAULT", raising=False)
+    outcome = "Completed synthetic project summary."
+    argv = [
+        "--vault",
+        str(vault),
+        "--config",
+        str(cfg),
+        "--format",
+        "json",
+        "--outcome",
+        outcome,
+        "X",
+    ]
+    if apply:
+        argv.append("--apply")
+
+    rc = main(argv)
+    payload = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert payload["apply"] is apply
+    assert payload["plan"]["outcome_action"] == "provided"
+    assert payload["plan"]["outcome_text"] == outcome
+    assert payload["moved"] is apply
+    destination = vault / "archive" / "projects" / "X.md"
+    assert destination.exists() is apply
+    assert source.exists() is (not apply)
 
 
 def test_cli_escalation_returns_1(tmp_path: Path, capsys, monkeypatch):

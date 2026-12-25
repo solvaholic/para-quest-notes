@@ -31,6 +31,7 @@ def test_dry_run_plans_without_writing(tmp_path: Path):
     assert result.plan.source == "projects/Brew Setup.md"
     assert result.plan.destination == "archive/projects/Brew Setup.md"
     assert result.plan.outcome_action == "kept"
+    assert result.plan.outcome_text is None
     assert src.exists()
     assert not (vault / "archive" / "projects" / "Brew Setup.md").exists()
 
@@ -54,6 +55,7 @@ def test_apply_moves_and_cancels_tasks(tmp_path: Path):
     assert result.moved
     assert result.plan.tasks_cancelled == 2
     assert result.plan.outcome_action == "provided"
+    assert result.plan.outcome_text == "Shipped it."
 
     dest = vault / "archive" / "projects" / "Brew Setup.md"
     assert dest.exists()
