@@ -83,6 +83,8 @@ def _to_archive_result(wf: WorkflowResult, *, vault: Path, apply: bool) -> Archi
             plan.open_tasks = list(step.output.get("tasks") or [])
         elif step.name == "prepare_outcome" and isinstance(step.output, dict):
             plan.outcome_action = str(step.output.get("action") or plan.outcome_action)
+            if plan.outcome_action == "provided":
+                plan.outcome_text = step.output.get("outcome_text")
         elif step.name == "generate_outcome" and isinstance(step.output, dict):
             if step.output.get("action") == "generated":
                 plan.outcome_action = "generated"
